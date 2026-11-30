@@ -1,0 +1,96 @@
+paths:
+  raw_dir: data/raw
+  output_dir: outputs
+
+files:
+  accounts: ravenstack_accounts.csv
+  subscriptions: ravenstack_subscriptions.csv
+  feature_usage: ravenstack_feature_usage.csv
+  support_tickets: ravenstack_support_tickets.csv
+  churn_events: ravenstack_churn_events.csv
+
+seed: 2026
+n_jobs: -1
+
+snapshot:
+  date: "2024-06-30"
+  window_months: 6
+  churn_definition: flag_and_event
+  require_active_subscription: true
+  high_priority_values: [high, urgent, critical]
+
+prediction:
+  n_splits: 5
+  n_repeats: 10
+  class_weight: balanced
+  calibrate: true
+  calibration_method: sigmoid
+  calibration_cv: 3
+  recall_fraction: 0.20
+  calibration_bins: 5
+  logistic_regression:
+    C: 1.0
+    max_iter: 2000
+  random_forest:
+    n_estimators: 500
+    min_samples_leaf: 5
+  selected_config: v_general_plus_all_saas
+  selected_model: null
+  gradient_boosting_check: false
+
+economics:
+  contribution_margin: 0.70
+  value_horizon_months: 12
+  hourly_cost: 60
+  discount_share: 0.10
+  discount_months: 6
+
+actions:
+  outreach:
+    label: Customer-success outreach
+    kind: staff
+    hours: 4
+    effect: {low: 0.03, base: 0.08, high: 0.15}
+  onboarding:
+    label: Onboarding or training support
+    kind: staff
+    hours: 10
+    effect: {low: 0.05, base: 0.10, high: 0.20}
+  escalation:
+    label: Support escalation handling
+    kind: staff
+    hours: 6
+    effect: {low: 0.05, base: 0.10, high: 0.15}
+  plan_adjustment:
+    label: Plan adjustment or discount
+    kind: discount
+    effect: {low: 0.10, base: 0.20, high: 0.30}
+  adoption:
+    label: Feature adoption campaign
+    kind: staff
+    hours: 3
+    effect: {low: 0.03, base: 0.08, high: 0.12}
+
+eligibility:
+  lower_quantile: 0.25
+  middle_quantile: 0.50
+  upper_quantile: 0.75
+  recent_window_days: 90
+  renewal_window_days: 90
+  low_satisfaction_quantile: 0.25
+
+budget:
+  levels: [0.10, 0.25, 0.50]
+  reference_level: 1.00
+
+simulation:
+  replications: 1000
+  standard_action: outreach
+
+sensitivity:
+  contribution_margin: [0.50, 0.70, 0.85]
+  hourly_cost: [40, 60, 90]
+  value_horizon_months: [6, 12, 24]
+  discount: [[0.05, 3], [0.10, 6], [0.15, 12]]
+  effect_scale: [0.5, 1.0, 1.5]
+  budget_level_for_tornado: 0.25
